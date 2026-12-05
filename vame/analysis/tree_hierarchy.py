@@ -65,7 +65,7 @@ def merge_func(transition_matrix, n_cluster, motif_norm, merge_sel):
         for i in range(n_cluster):
             for j in range(n_cluster):
                 transition = np.abs(transition_matrix[i,j] + transition_matrix[j,i])
-                if not transition:
+                if i == j or not transition or not np.isfinite(transition):
                     continue
                 cost = (motif_norm[i] + motif_norm[j]) / transition
                 if cost <= cost_temp:
