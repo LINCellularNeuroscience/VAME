@@ -92,8 +92,10 @@ def plot_check_parameter(cfg, iqr_val, num_frames, X_true, X_med, anchor_1, anch
     print("Please run the function with check_parameter=False if you are happy with the results")
 
 def traindata_aligned(cfg, files, testfraction, num_features, savgol_filter, check_parameter):
-    if not files:
-        raise ValueError("No aligned training sequences selected. Select at least one video in video_sets.")
+    if len(files) == 0:
+        raise ValueError(
+            "No aligned training sequences selected. Check video_sets and select at least one video when prompted."
+        )
 
     X_train = []
     pos = []
