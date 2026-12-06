@@ -254,14 +254,19 @@ def play_aligned_video(a, n, frame_count):
 def alignment(path_to_file, filename, pose_ref_index, video_format, crop_size, confidence, use_video=False, check_video=False):
     
     #read out data
-    dataFile = glob.glob(os.path.join(path_to_file,'videos','pose_estimation',filename+'*'))
-    if len(dataFile)>1:
+    pose_folder = Path(path_to_file) / 'videos' / 'pose_estimation'
+    data_files = [
+        Path(path) for path in glob.glob(str(pose_folder / (glob.escape(filename) + '*')))
+        if Path(path).is_file() and Path(path).suffix.lower() in {'.csv', '.h5'}
+    ]
+    if not data_files:
+        raise FileNotFoundError("No CSV or HDF5 pose data found for video {} in {}".format(filename, pose_folder))
+    if len(data_files)>1:
         raise AssertionError("Multiple data files match video {}".format(filename))
-    else:
-        dataFile=dataFile[0]
-    if dataFile.endswith('.csv'):
+    dataFile = data_files[0]
+    if dataFile.suffix.lower() == '.csv':
         data = pd.read_csv(dataFile, skiprows = 2, index_col=0)
-    elif dataFile.endswith('.h5'):
+    else:
         data = pd.read_hdf(dataFile)
     data_mat = pd.DataFrame.to_numpy(data)
   #  data_mat = data_mat[:,1:] 
@@ -320,7 +325,9 @@ def egocentric_alignment(config, pose_ref_index=[0,5], crop_size=(300,300), use_
         raise ValueError("The config.yaml indicates that the data is not egocentric. Please check the parameter egocentric_data")
     
     # call function and save into your VAME data folder
-    for file in filename:
+    for video in filename:
+        video_path = Path(video)
+        file = video_path.stem if video_path.suffix.lower() == video_format.lower() else video_path.name
         print("Aligning data %s, Pose confidence value: %.2f" %(file, confidence))
         egocentric_time_series, frames = alignment(path_to_file, file, pose_ref_index, video_format, crop_size, 
                                                    confidence, use_video=use_video, check_video=check_video)
