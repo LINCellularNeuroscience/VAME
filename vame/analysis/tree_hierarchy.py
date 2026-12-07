@@ -60,16 +60,19 @@ def merge_func(transition_matrix, n_cluster, motif_norm, merge_sel):
         
     if merge_sel == 1:
             
-        cost_temp = 100
+        cost_temp = np.inf
+        merge_nodes = None
         for i in range(n_cluster):
             for j in range(n_cluster):
-                try:
-                    cost = (motif_norm[i] + motif_norm[j]) / np.abs(transition_matrix[i,j] + transition_matrix[j,i] )
-                except ZeroDivisionError:
-                    print("Error: Transition probabilities between motif "+str(i)+" and motif "+str(j)+ " are zero.")
+                transition = np.abs(transition_matrix[i,j] + transition_matrix[j,i])
+                if i == j or not transition or not np.isfinite(transition):
+                    continue
+                cost = (motif_norm[i] + motif_norm[j]) / transition
                 if cost <= cost_temp:
                     cost_temp = cost
-                    merge_nodes = (np.array([i]), np.array([j]))                
+                    merge_nodes = (np.array([i]), np.array([j]))
+        if merge_nodes is None:
+            raise ValueError("Cannot merge motifs without a nonzero transition probability.")
             
     return merge_nodes
 
