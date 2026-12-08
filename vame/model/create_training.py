@@ -92,7 +92,11 @@ def plot_check_parameter(cfg, iqr_val, num_frames, X_true, X_med, anchor_1, anch
     print("Please run the function with check_parameter=False if you are happy with the results")
 
 def traindata_aligned(cfg, files, testfraction, num_features, savgol_filter, check_parameter):
-    
+    if len(files) == 0:
+        raise ValueError(
+            "No aligned training sequences selected. Check video_sets and select at least one video when prompted."
+        )
+
     X_train = []
     pos = []
     pos_temp = 0
@@ -106,6 +110,8 @@ def traindata_aligned(cfg, files, testfraction, num_features, savgol_filter, che
         print("z-scoring of file %s" %file)
         path_to_file = os.path.join(cfg['project_path'],"data", file, file+'-PE-seq.npy')
         data = np.load(path_to_file)
+        if not data.size:
+            raise ValueError("The aligned training sequence for {} is empty: {}".format(file, path_to_file))
         
         X_mean = np.mean(data,axis=None)
         X_std = np.std(data, axis=None)
